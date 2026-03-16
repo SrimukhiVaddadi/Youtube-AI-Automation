@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube AI Automation System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #17171f;
+    --card: #1a1a24;
+    --card2: #1f1f2e;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --accent: #FF4D00;
+    --accent2: #FF8C00;
+    --green: #00D97A;
+    --blue: #4D9EFF;
+    --purple: #A855F7;
+    --yellow: #FFD700;
+    --text: #F0EEE8;
+    --muted: #8a8a9a;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0a0a0f 0%, #12080f 50%, #080a14 100%);
+    padding: 60px 40px 50px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(255,77,0,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,77,0,0.1);
+    border: 1px solid rgba(255,77,0,0.3);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, #FFD700 40%, #FF4D00 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 0 auto 32px;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .num {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--green);
+    font-family: var(--mono);
+  }
+  .hero-stat .label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Nav */
+  .nav {
+    display: flex;
+    gap: 2px;
+    padding: 12px 32px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { color: var(--text); background: var(--bg3); }
+  .nav-btn.active {
+    background: rgba(255,77,0,0.12);
+    color: var(--accent);
+    border: 1px solid rgba(255,77,0,0.25);
+  }
+
+  /* Sections */
+  .section { display: none; padding: 40px 32px; max-width: 1100px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  /* Section header */
+  .sec-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .sec-desc { font-size: 14px; color: var(--muted); margin-bottom: 32px; }
+
+  /* Grid layouts */
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--border2); }
+  .card-accent { border-left: 3px solid var(--accent); }
+  .card-green { border-left: 3px solid var(--green); }
+  .card-blue { border-left: 3px solid var(--blue); }
+  .card-purple { border-left: 3px solid var(--purple); }
+  .card-yellow { border-left: 3px solid var(--yellow); }
+
+  /* Tool cards */
+  .tool-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+  .tool-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .tool-role { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .tool-desc { font-size: 13px; color: #b0aeba; line-height: 1.5; }
+  .tool-price {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--mono);
+    background: rgba(0,217,122,0.1);
+    color: var(--green);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(0,217,122,0.2);
+  }
+  .tool-price.paid {
+    background: rgba(255,77,0,0.1);
+    color: var(--accent2);
+    border-color: rgba(255,140,0,0.2);
+  }
+
+  /* Pipeline steps */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+  .pipeline-step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 0 0 0 20px;
+    position: relative;
+  }
+  .pipeline-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 35px;
+    top: 56px;
+    width: 1px;
+    height: calc(100% - 24px);
+    background: var(--border2);
+  }
+  .step-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 4px;
+    font-family: var(--mono);
+    box-shadow: 0 0 16px rgba(255,77,0,0.3);
+  }
+  .step-body { flex: 1; padding-bottom: 28px; }
+  .step-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .step-info { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .step-tools {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--mono);
+    padding: 3px 10px;
+    border-radius: 6px;
+    border: 1px solid;
+  }
+  .tag-red { background: rgba(255,77,0,0.1); color: var(--accent); border-color: rgba(255,77,0,0.2); }
+  .tag-green { background: rgba(0,217,122,0.1); color: var(--green); border-color: rgba(0,217,122,0.2); }
+  .tag-blue { background: rgba(77,158,255,0.1); color: var(--blue); border-color: rgba(77,158,255,0.2); }
+  .tag-purple { background: rgba(168,85,247,0.1); color: var(--purple); border-color: rgba(168,85,247,0.2); }
+  .tag-yellow { background: rgba(255,215,0,0.1); color: var(--yellow); border-color: rgba(255,215,0,0.2); }
+
+  /* Niche Cards */
+  .niche-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .niche-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s;
+  }
+  .niche-card:hover::before, .niche-card.selected::before { transform: scaleX(1); }
+  .niche-card:hover, .niche-card.selected { border-color: rgba(255,77,0,0.3); background: var(--card2); }
+  .niche-icon { font-size: 28px; margin-bottom: 8px; }
+  .niche-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .niche-comp {
+    display: flex; gap: 6px; align-items: center; margin-bottom: 8px;
+  }
+  .comp-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+  .comp-text { font-size: 11px; color: var(--muted); }
+  .niche-rpm {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 600;
+  }
+  .niche-detail {
+    display: none;
+    margin-top: 20px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .niche-detail.show { display: block; }
+
+  /* Revenue Calculator */
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  @media (max-width: 600px) { .calc-grid { grid-template-columns: 1fr; } }
+
+  .calc-label {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .calc-label span {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .calc-slider {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--bg3);
+    outline: none;
+    margin-bottom: 20px;
+  }
+  .calc-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(255,77,0,0.5);
+  }
+
+  .result-card {
+    background: linear-gradient(135deg, rgba(255,77,0,0.08), rgba(255,140,0,0.05));
+    border: 1px solid rgba(255,77,0,0.2);
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+  }
+  .result-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .result-num {
+    font-size: 42px;
+    font-weight: 700;
+    font-family: var(--mono);
+    background: linear-gradient(135deg, var(--yellow), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+  }
+  .result-sub { font-size: 13px; color: var(--muted); }
+
+  .breakdown {
+    margin-top: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-row .val {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green);
+  }
+
+  /* Prompt Templates */
+  .prompt-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .prompt-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    font-family: var(--mono);
+  }
+  .prompt-text {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #b8d4f8;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: rgba(255,77,0,0.1);
+    border: 1px solid rgba(255,77,0,0.2);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'Space Grotesk', sans-serif;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { background: rgba(255,77,0,0.2); }
+
+  /* Timeline */
+  .timeline { display: flex; flex-direction: column; gap: 12px; }
+  .tl-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .tl-time {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 600;
+    white-space: nowrap;
+    min-width: 65px;
+    background: rgba(255,77,0,0.08);
+    border: 1px solid rgba(255,77,0,0.15);
+    padding: 3px 8px;
+    border-radius: 6px;
+    text-align: center;
+    margin-top: 2px;
+  }
+  .tl-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .tl-desc { font-size: 12px; color: var(--muted); }
+
+  /* Warning box */
+  .warning {
+    background: rgba(255,215,0,0.06);
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: #d4c066;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .warning-icon { font-size: 18px; flex-shrink: 0; }
+
+  /* Info box */
+  .info-box {
+    background: rgba(77,158,255,0.06);
+    border: 1px solid rgba(77,158,255,0.2);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: #8ab8f0;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .hero { padding: 40px 20px 36px; }
+    .nav { padding: 10px 16px; }
+    .section { padding: 28px 16px; }
+    .hero-stats { gap: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">🤖 AI Automation Exposed</div>
+  <h1>YouTube Money Machine<br>Zero Face. Zero Editing.</h1>
+  <p class="hero-sub">The complete AI system for building a faceless YouTube channel that generates passive income daily. Every tool. Every prompt. Every workflow.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num">₹50K</div><div class="label">Daily target</div></div>
+    <div class="hero-stat"><div class="num">1–2 hrs</div><div class="label">Per day work</div></div>
+    <div class="hero-stat"><div class="num">7 AI Tools</div><div class="label">Full stack</div></div>
+    <div class="hero-stat"><div class="num">0 skills</div><div class="label">Required</div></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showTab('stack')">🛠 AI Stack</button>
+  <button class="nav-btn" onclick="showTab('workflow')">⚡ Workflow</button>
+  <button class="nav-btn" onclick="showTab('niches')">🎯 Niches</button>
+  <button class="nav-btn" onclick="showTab('calculator')">💰 Calculator</button>
+  <button class="nav-btn" onclick="showTab('prompts')">📋 Prompts</button>
+  <button class="nav-btn" onclick="showTab('timeline')">📅 30-Day Plan</button>
+</nav>
+
+<!-- ===================== SECTION: AI STACK ===================== -->
+<section id="stack" class="section active">
+  <div class="sec-title">The Complete AI Stack</div>
+  <p class="sec-desc">7 AI tools that handle every step — from idea to uploaded video. No editing skills, no recording, no face required.</p>
+
+  <div class="grid3" style="margin-bottom: 32px;">
+    <!-- Claude -->
+    <div class="card card-accent">
+      <div class="tool-icon" style="background: rgba(255,77,0,0.1);">🧠</div>
+      <div class="tool-name">Claude / ChatGPT</div>
+      <div class="tool-role">SCRIPT WRITER</div>
+      <div class="tool-desc">Generates full 8–12 min video scripts from a single topic. Writes hooks, narration, CTAs, and titles optimized for retention.</div>
+      <span class="tool-price">Free tier available</span>
+    </div>
+
+    <!-- ElevenLabs -->
+    <div class="card card-green">
+      <div class="tool-icon" style="background: rgba(0,217,122,0.1);">🎙️</div>
+      <div class="tool-name">ElevenLabs</div>
+      <div class="tool-role">VOICEOVER AI</div>
+      <div class="tool-desc">Clones human voices with natural emotion. 60+ voices in 20 languages. Outputs broadcast-quality MP3 in 30 seconds.</div>
+      <span class="tool-price paid">~₹1,600/mo</span>
+    </div>
+
+    <!-- Pictory -->
+    <div class="card card-blue">
+      <div class="tool-icon" style="background: rgba(77,158,255,0.1);">🎬</div>
+      <div class="tool-name">Pictory / InVideo AI</div>
+      <div class="tool-role">VIDEO CREATOR</div>
+      <div class="tool-desc">Converts scripts into full videos automatically. Pairs narration with stock footage, captions, music — zero editing.</div>
+      <span class="tool-price paid">~₹2,000/mo</span>
+    </div>
+
+    <!-- Midjourney -->
+    <div class="card card-purple">
+      <div class="tool-icon" style="background: rgba(168,85,247,0.1);">🎨</div>
+      <div class="tool-name">Midjourney / DALL-E</div>
+      <div class="tool-role">THUMBNAIL MAKER</div>
+      <div class="tool-desc">Creates click-worthy thumbnails that boost CTR by 3–5×. High contrast, bold faces, curiosity-gap designs in seconds.</div>
+      <span class="tool-price paid">~₹1,700/mo</span>
+    </div>
+
+    <!-- VidIQ -->
+    <div class="card card-yellow">
+      <div class="tool-icon" style="background: rgba(255,215,0,0.1);">📈</div>
+      <div class="tool-name">VidIQ / TubeBuddy</div>
+      <div class="tool-role">SEO OPTIMIZER</div>
+      <div class="tool-desc">Finds low-competition, high-search keywords. Auto-generates tags, descriptions, and optimal posting time windows.</div>
+      <span class="tool-price">Free tier available</span>
+    </div>
+
+    <!-- Canva -->
+    <div class="card card-accent">
+      <div class="tool-icon" style="background: rgba(255,77,0,0.1);">✏️</div>
+      <div class="tool-name">Canva AI</div>
+      <div class="tool-role">THUMBNAIL EDITOR</div>
+      <div class="tool-desc">Polishes AI-generated images into YT-ready thumbnails. Magic Remove, text overlays, and brand templates built in.</div>
+      <span class="tool-price">Free tier available</span>
+    </div>
+
+    <!-- Make.com -->
+    <div class="card card-green">
+      <div class="tool-icon" style="background: rgba(0,217,122,0.1);">🔗</div>
+      <div class="tool-name">Make.com (Integromat)</div>
+      <div class="tool-role">AUTOMATION ENGINE</div>
+      <div class="tool-desc">Connects all tools. Triggers script generation → voice → video → thumbnail → upload pipeline. Runs on a daily schedule.</div>
+      <span class="tool-price">Free tier available</span>
+    </div>
+  </div>
+
+  <div class="info-box">
+    💡 <strong>Monthly tool cost: ₹5,300–₹8,000</strong> · At ₹50K/day target, tools cost less than 0.5% of revenue. Start with free tiers and reinvest first month earnings.
+  </div>
+
+  <div class="sec-title" style="font-size: 18px; margin-bottom: 16px;">Revenue Streams (Layered Income)</div>
+  <div class="grid4">
+    <div class="card" style="text-align:center;">
+      <div style="font-size: 28px; margin-bottom: 8px;">📺</div>
+      <div style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">AdSense</div>
+      <div style="font-size: 12px; color: var(--muted);">₹8–₹80 RPM depending on niche</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size: 28px; margin-bottom: 8px;">🤝</div>
+      <div style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">Sponsorships</div>
+      <div style="font-size: 12px; color: var(--muted);">₹5K–₹50K per video at 100K subs</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size: 28px; margin-bottom: 8px;">🔗</div>
+      <div style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">Affiliate</div>
+      <div style="font-size: 12px; color: var(--muted);">₹500–₹5K per sale in description</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size: 28px; margin-bottom: 8px;">📦</div>
+      <div style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">Digital Products</div>
+      <div style="font-size: 12px; color: var(--muted);">Courses, templates, ebooks</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SECTION: WORKFLOW ===================== -->
+<section id="workflow" class="section">
+  <div class="sec-title">The Daily Automation Pipeline</div>
+  <p class="sec-desc">One 1-hour session triggers a fully automated content factory. Here's exactly what happens step by step.</p>
+
+  <div class="pipeline">
+    <div class="pipeline-step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Find Trending Topics (10 min)</div>
+        <div class="step-info">Use VidIQ's daily ideas feed + Google Trends + YouTube search autocomplete to find topics getting 100K+ searches with under 50K competing videos.</div>
+        <div class="step-tools">
+          <span class="tag tag-yellow">VidIQ</span>
+          <span class="tag tag-blue">Google Trends</span>
+          <span class="tag tag-green">YT Search</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Generate Script with AI (5 min)</div>
+        <div class="step-info">Paste topic into Claude with your script template prompt. Get a fully written, retention-optimized 10-minute script with hook, 3-act structure, and CTA.</div>
+        <div class="step-tools">
+          <span class="tag tag-red">Claude / GPT-4</span>
+          <span class="tag tag-green">Copy-paste prompt</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Generate Voiceover (3 min)</div>
+        <div class="step-info">Paste script into ElevenLabs. Select your voice (Matthew or Rachel convert best). Export MP3. Total cost: ~₹2 per video.</div>
+        <div class="step-tools">
+          <span class="tag tag-green">ElevenLabs</span>
+          <span class="tag tag-blue">MP3 Export</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Auto-Generate Video (15 min hands-off)</div>
+        <div class="step-info">Upload script + voiceover to Pictory or InVideo AI. Tool automatically sources B-roll stock footage, syncs to narration, adds captions and background music.</div>
+        <div class="step-tools">
+          <span class="tag tag-purple">Pictory AI</span>
+          <span class="tag tag-red">InVideo AI</span>
+          <span class="tag tag-green">Auto-captions</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">Create Click-Bait Thumbnail (5 min)</div>
+        <div class="step-info">Use DALL-E 3 or Midjourney for the base image. Open in Canva, add bold text overlay (2–4 words max), high contrast, and emotion. CTR goal: 8–12%.</div>
+        <div class="step-tools">
+          <span class="tag tag-purple">DALL-E 3</span>
+          <span class="tag tag-red">Canva</span>
+          <span class="tag tag-yellow">A/B Test</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step">
+      <div class="step-num">6</div>
+      <div class="step-body">
+        <div class="step-title">SEO Optimize Metadata (5 min)</div>
+        <div class="step-info">Use VidIQ's AI Title Generator. Write description using the keyword in first 2 lines. Add 8–10 relevant tags. Schedule using VidIQ's best-time-to-post data.</div>
+        <div class="step-tools">
+          <span class="tag tag-yellow">VidIQ SEO</span>
+          <span class="tag tag-green">AI Titles</span>
+          <span class="tag tag-blue">Auto-schedule</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step">
+      <div class="step-num">7</div>
+      <div class="step-body">
+        <div class="step-title">Upload & Automate (2 min)</div>
+        <div class="step-info">Use Make.com to auto-upload to YouTube with filled metadata. Set up the trigger once, and it fires automatically every day at the optimal posting time.</div>
+        <div class="step-tools">
+          <span class="tag tag-red">Make.com</span>
+          <span class="tag tag-green">YouTube API</span>
+          <span class="tag tag-blue">Daily schedule</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="warning" style="margin-top: 32px;">
+    <div class="warning-icon">⚡</div>
+    <div><strong>Total active time: ~45 minutes/day.</strong> After 2 weeks, you can batch-produce 7 videos in one Sunday session (≈5 hours) and schedule them for the full week. That's true passive operation.</div>
+  </div>
+</section>
+
+<!-- ===================== SECTION: NICHES ===================== -->
+<section id="niches" class="section">
+  <div class="sec-title">High-RPM Niches That Print Money</div>
+  <p class="sec-desc">Not all niches are equal. RPM (Revenue Per 1000 views) varies from ₹8 to ₹600. Pick high-RPM niches from day one. Click any niche to see the content strategy.</p>
+
+  <div class="grid3" id="niche-grid">
+    <div class="niche-card" onclick="selectNiche(this, 'finance')">
+      <div class="niche-icon">💰</div>
+      <div class="niche-name">Personal Finance & Investing</div>
+      <div class="niche-comp">
+        <div class="comp-dot" style="background:#ef4444"></div>
+        <span class="comp-text">High competition</span>
+      </div>
+      <div class="niche-rpm">RPM: ₹200–₹600</div>
+    </div>
+    <div class="niche-card" onclick="selectNiche(this, 'ai')">
+      <div class="niche-icon">🤖</div>
+      <div class="niche-name">AI Tools & Tech Reviews</div>
+      <div class="niche-comp">
+        <div class="comp-dot" style="background:#f59e0b"></div>
+        <span class="comp-text">Medium competition</span>
+      </div>
+      <div class="niche-rpm">RPM: ₹150–₹400</div>
+    </div>
+    <div class="niche-card" onclick="selectNiche(this, 'health')">
+      <div class="niche-icon">🏥</div>
+      <div class="niche-name">Health & Longevity</div>
+      <div class="niche-comp">
+        <div class="comp-dot" style="background:#f59e0b"></div>
+        <span class="comp-text">Medium competition</span>
+      </div>
+      <div class="niche-rpm">RPM: ₹120–₹350</div>
+    </div>
+    <div class="niche-card" onclick="selectNiche(this, 'history')">
+      <div class="niche-icon">🏛️</div>
+      <div class="niche-name">History & Documentaries</div>
+      <div class="niche-comp">
+        <div class="comp-dot" style="background:#22c55e"></div>
+        <span class="comp-text">Low competition</span>
+      </div>
+      <div class="niche-rpm">RPM: ₹80–₹200</div>
+    </div>
+    <div class="niche-card" onclick="selectNiche(this, 'mystery')">
+      <div class="niche-icon">🔍</div>
+      <div class="niche-name">True Crime & Mystery</div>
+      <div class="niche-comp">
+        <div class="comp-dot" style="background:#ef4444"></div>
+        <span class="comp-text">High competition</span>
+      </div>
+      <div class="niche-rpm">RPM: ₹60–₹150</div>
+    </div>
+    <div class="niche-card" onclick="selectNiche(this, 'motivation')">
+      <div class="niche-icon">🚀</div>
+      <div class="niche-name">Motivation & Self-Help</div>
+      <div class="niche-comp">
+        <div class="comp-dot" style="background:#22c55e"></div>
+        <span class="comp-text">Low competition</span>
+      </div>
+      <div class="niche-rpm">RPM: ₹50–₹120</div>
+    </div>
+  </div>
+
+  <div class="niche-detail" id="niche-detail">
+    <div id="niche-detail-content"></div>
+  </div>
+</section>
+
+<!-- ===================== SECTION: CALCULATOR ===================== -->
+<section id="calculator" class="section">
+  <div class="sec-title">Revenue Calculator</div>
+  <p class="sec-desc">Model your income based on your niche RPM, upload frequency, and channel growth.</p>
+
+  <div class="calc-grid">
+    <div>
+      <div class="calc-label">Videos per week <span id="v-out">7</span></div>
+      <input class="calc-slider" type="range" min="1" max="14" value="7" id="v-slider" step="1" oninput="calcRevenue()">
+
+      <div class="calc-label">Average RPM (₹) <span id="rpm-out">₹200</span></div>
+      <input class="calc-slider" type="range" min="30" max="600" value="200" id="rpm-slider" step="10" oninput="calcRevenue()">
+
+      <div class="calc-label">Views per video <span id="view-out">10,000</span></div>
+      <input class="calc-slider" type="range" min="1000" max="200000" value="10000" id="view-slider" step="1000" oninput="calcRevenue()">
+
+      <div class="calc-label">Affiliate revenue per video (₹) <span id="aff-out">₹500</span></div>
+      <input class="calc-slider" type="range" min="0" max="10000" value="500" id="aff-slider" step="100" oninput="calcRevenue()">
+
+      <div class="calc-label">Sponsorship per video (₹) <span id="spon-out">₹0</span></div>
+      <input class="calc-slider" type="range" min="0" max="50000" value="0" id="spon-slider" step="1000" oninput="calcRevenue()">
+    </div>
+
+    <div>
+      <div class="result-card" style="margin-bottom: 16px;">
+        <div class="result-label">Monthly Revenue</div>
+        <div class="result-num" id="monthly-result">₹0</div>
+        <div class="result-sub" id="daily-result">₹0 / day</div>
+      </div>
+
+      <div class="breakdown">
+        <div class="breakdown-row">
+          <span>AdSense (RPM × views)</span>
+          <span class="val" id="adsense-val">₹0</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Affiliate links</span>
+          <span class="val" id="aff-val">₹0</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Sponsorships</span>
+          <span class="val" id="spon-val">₹0</span>
+        </div>
+        <div class="breakdown-row" style="font-weight: 600;">
+          <span>Total / month</span>
+          <span class="val" id="total-val" style="color: var(--yellow);">₹0</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; font-size: 13px; color: var(--muted);">
+        <strong style="color: var(--text);">To hit ₹50,000/day target:</strong><br><br>
+        You need ~250K views/day at ₹200 RPM — achievable with 5+ videos publishing daily, each hitting 50K views. Most channels reach this milestone between months 6–12.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SECTION: PROMPTS ===================== -->
+<section id="prompts" class="section">
+  <div class="sec-title">Copy-Paste AI Prompts</div>
+  <p class="sec-desc">Exact prompts for every step of the pipeline. Paste these directly into Claude or ChatGPT.</p>
+
+  <div class="prompt-box">
+    <div class="prompt-label">01 — Script Generator</div>
+    <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+    <div class="prompt-text">You are an expert YouTube scriptwriter for faceless channels. Write a full 10-minute script on: [TOPIC]
+
+Structure:
+- Hook (0:00–0:30): Start with a shocking fact or question. No intro. No "In this video..."
+- Part 1 (0:30–3:30): Set the context. Build curiosity.
+- Part 2 (3:30–7:00): Core content. Use numbered lists and short punchy sentences.
+- Part 3 (7:00–9:00): Biggest reveal or most valuable insight.
+- CTA (9:00–10:00): Ask them to subscribe + mention next video.
+
+Style: Conversational. 8th grade reading level. Short sentences. No jargon.
+Include: [KEYWORD] naturally 4–6 times for SEO.
+Output: Full narration script only. No stage directions.</div>
+  </div>
+
+  <div class="prompt-box">
+    <div class="prompt-label">02 — Title Generator (10 options)</div>
+    <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+    <div class="prompt-text">Generate 10 YouTube titles for a video about: [TOPIC]
+
+Rules:
+- Between 50–60 characters
+- Use power words: Shocking, Secret, Nobody, Finally, Actually
+- Include the main keyword: [KEYWORD]
+- Create a curiosity gap — hint at the answer without giving it
+- Mix formats: questions, numbers, "how I...", statements
+- Target: non-expert viewers who scroll YouTube at night
+
+Output: Numbered list. Titles only. No explanations.</div>
+  </div>
+
+  <div class="prompt-box">
+    <div class="prompt-label">03 — Description + Tags</div>
+    <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+    <div class="prompt-text">Write a YouTube description for this video: [PASTE SCRIPT FIRST 200 WORDS]
+
+Format:
+Line 1–2: 2 punchy sentences with keyword [KEYWORD] in line 1
+Line 3: Empty line
+Lines 4–8: Bullet points of what viewers will learn (use ✅ emoji)
+Line 9: Empty line  
+Line 10–12: CTA to subscribe + link to related video [LEAVE PLACEHOLDER]
+Line 13: Empty line
+Line 14: Tags section with 10 comma-separated tags sorted by search volume
+
+SEO keyword: [KEYWORD]
+Secondary keywords: [KEYWORD2], [KEYWORD3]</div>
+  </div>
+
+  <div class="prompt-box">
+    <div class="prompt-label">04 — Thumbnail Concept</div>
+    <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+    <div class="prompt-text">Design a YouTube thumbnail concept for: [TOPIC]
+
+Requirements:
+- Main image: Photorealistic, dramatic lighting, high contrast, no text
+- Color scheme: Deep red/orange background OR dark with bright subject
+- Emotion: Shock, curiosity, or urgency on subject's face
+- Composition: Subject takes 60% of frame, left-aligned, face visible
+- Style: Similar to MrBeast or Veritasium thumbnails
+
+Generate prompt for DALL-E 3:
+"[Describe the perfect thumbnail image in 2–3 sentences]"
+
+Also suggest:
+- Overlay text (max 4 words, bold, white or yellow)
+- Font style: Impact or Anton
+- Arrow or circle to highlight key element: Yes/No + position</div>
+  </div>
+
+  <div class="prompt-box">
+    <div class="prompt-label">05 — 30-Day Content Calendar</div>
+    <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+    <div class="prompt-text">Create a 30-day YouTube content calendar for a faceless channel in the [NICHE] niche.
+
+Channel goal: Hit 1,000 subscribers in 30 days
+Upload schedule: Daily at 6 PM IST
+Target audience: Indian viewers aged 18–35
+
+For each video include:
+- Day number
+- Video title (curiosity-gap format)
+- Main keyword (low competition preferred)
+- Content angle (unique hook or perspective)
+- Estimated search volume: Low/Medium/High
+
+Also mark 5 videos as "Series videos" that link to each other for watch time.
+
+Output as a clean numbered list. No extra commentary.</div>
+  </div>
+</section>
+
+<!-- ===================== SECTION: TIMELINE ===================== -->
+<section id="timeline" class="section">
+  <div class="sec-title">30-Day Monetization Roadmap</div>
+  <p class="sec-desc">Realistic milestones from zero to first paycheck. Follow this exact sequence.</p>
+
+  <div class="warning">
+    <div class="warning-icon">⚠️</div>
+    <div><strong>Reality check:</strong> ₹50K/day requires 6–18 months of consistent effort. Most new channels earn ₹500–₹5,000/day after month 3. The system works — but compound growth takes time. Start now, stay consistent.</div>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-time">Week 1</div>
+      <div>
+        <div class="tl-title">Setup & First 7 Videos</div>
+        <div class="tl-desc">Create channel, setup all AI tools, produce 7 videos (batch Sunday). Pick your niche, define your brand colors/voice. Zero uploads yet — quality check everything first.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">Week 2</div>
+      <div>
+        <div class="tl-title">Start Daily Uploads + Iterate</div>
+        <div class="tl-desc">Upload 1 video/day. Watch Analytics obsessively — Click-through rate, Average view duration, Impressions. A/B test thumbnail styles. Kill low performers, double down on hits.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">Day 20</div>
+      <div>
+        <div class="tl-title">First 100 Subscribers</div>
+        <div class="tl-desc">Typical milestone at day 15–25. At this point you have real data on what topics your audience likes. Use VidIQ to find more topics in that lane. Add affiliate links to best videos.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">Month 2</div>
+      <div>
+        <div class="tl-title">500–1,000 Subscribers</div>
+        <div class="tl-desc">With consistent daily uploads, expect 500–1K subs. Start community posts. Create a channel trailer. One video may go semi-viral — analyze why and replicate. Reach out to small affiliate programs.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">Month 3</div>
+      <div>
+        <div class="tl-title">Apply for Monetization (1K subs + 4K hours)</div>
+        <div class="tl-desc">Target: 1,000 subscribers and 4,000 watch hours. At 1 video/day averaging 8 min, you need ~500 views/video average. Once approved, AdSense activates. First paycheck: ₹500–₹5,000.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">Month 6</div>
+      <div>
+        <div class="tl-title">₹5,000–₹20,000 / Month</div>
+        <div class="tl-desc">10K+ subscribers, mix of AdSense + affiliate. Start approaching brands for sponsorships (even micro-sponsorships at ₹2,000–5,000/video help). Automate 90% — batch produce weekly.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">Month 12</div>
+      <div>
+        <div class="tl-title">₹50K–₹1.5L / Month Realistic Range</div>
+        <div class="tl-desc">50K–200K subscribers. Multiple revenue streams active. Consider launching a digital product (course or ebook) — this can 5× your revenue overnight. Hire a VA for community management.</div>
+      </div>
+    </div>
+    <div class="tl-item" style="border-color: rgba(255,215,0,0.25);">
+      <div class="tl-time" style="background: rgba(255,215,0,0.1); color: var(--yellow); border-color: rgba(255,215,0,0.25);">Month 18+</div>
+      <div>
+        <div class="tl-title" style="color: var(--yellow);">₹50K/Day — Achievable Zone</div>
+        <div class="tl-desc">500K+ subscribers, 250K+ daily views, brand deals, digital products, multiple channels. At this scale, you reinvest profits into 2–3 more AI channels in different niches — the real compounding begins.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top: 32px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px;">
+    <div style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">🔑 The Secret Nobody Tells You</div>
+    <div style="font-size: 14px; color: var(--muted); line-height: 1.8;">
+      The ₹50K/day number isn't from one channel hitting viral status. It's from <strong style="color: var(--text);">3–5 channels each doing ₹10K–₹20K/day</strong>. 
+      Once you build your first AI pipeline, spinning up a second or third channel takes under a week. 
+      The real strategy: <strong style="color: var(--yellow);">build the system once, replicate it endlessly.</strong>
+    </div>
+  </div>
+</section>
+
+<script>
+// Tab navigation
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Niche detail content
+const nicheData = {
+  finance: {
+    title: '💰 Personal Finance & Investing',
+    topics: ['5 ETFs That Made Me Rich', 'The TRUTH About Mutual Funds in India', 'How I Made ₹10 Lakh From ₹1000/Month', 'Credit Card Secrets Banks Hide'],
+    style: 'Conversational narration over stock charts and text animations. Use CNBC-style B-roll.',
+    affiliate: 'Zerodha, Groww, Coin, CreditMantri — ₹500–₹2,000 per signup',
+    rpm: '₹200–₹600 RPM (highest in India market)',
+  },
+  ai: {
+    title: '🤖 AI Tools & Tech Reviews',
+    topics: ['10 AI Tools That Replace Your Entire Team', 'Claude vs ChatGPT: Honest Comparison', 'How to Make ₹1 Lakh With AI in 2025', 'Free AI Tools You MUST Know'],
+    style: 'Screen recordings via Loom + AI narration. Show tool demos with text overlays.',
+    affiliate: 'AI tool affiliate programs — ₹1,000–₹5,000 per referred subscription',
+    rpm: '₹150–₹400 RPM (fast growing segment)',
+  },
+  health: {
+    title: '🏥 Health & Longevity',
+    topics: ['Andrew Huberman\'s Morning Routine Explained', '10 Foods That Reverse Aging', 'Why You\'re Always Tired (It\'s Not Sleep)', 'Ozempic: What Doctors Won\'t Tell You'],
+    style: 'Medical animations + stock footage of people, food, exercises. Calm professional voice.',
+    affiliate: 'Apollo 24/7, Healthians, supplement brands — ₹300–₹1,500 per sale',
+    rpm: '₹120–₹350 RPM (YMYL bonus)',
+  },
+  history: {
+    title: '🏛️ History & Documentaries',
+    topics: ['The Darkest Secrets of the Mughal Empire', 'How the East India Company Enslaved India', 'Lost Civilizations Older Than Egypt', 'The Real Story Behind WW2'],
+    style: 'Historical paintings, maps, and cinematic stock footage. Deep, authoritative AI voice.',
+    affiliate: 'Audible, book links, educational platforms — ₹200–₹800 per sale',
+    rpm: '₹80–₹200 RPM (very evergreen content)',
+  },
+  mystery: {
+    title: '🔍 True Crime & Mystery',
+    topics: ['The Unsolved Case of [Local Story]', 'Serial Killers Who Were Never Caught', 'The Disappearance Nobody Investigated', 'Conspiracy: What Really Happened at...'],
+    style: 'Dark visuals, tense music, case file imagery. Use suspense-building narration pacing.',
+    affiliate: 'Mystery boxes, crime podcasts, VPN tools — lower commissions but high volume',
+    rpm: '₹60–₹150 RPM (high view duration = more ads shown)',
+  },
+  motivation: {
+    title: '🚀 Motivation & Self-Help',
+    topics: ['The David Goggins Morning Routine', 'Why 99% of People Never Become Rich', 'The 1% Rule That Changed My Life', 'Stop Being Average: The Hard Truth'],
+    style: 'Cinematic stock footage of nature, cities, people working. Intense music bed.',
+    affiliate: 'Online courses, productivity apps, book summaries — ₹500–₹3,000/sale',
+    rpm: '₹50–₹120 RPM (compensate with volume — high CTR niches)',
+  },
+};
+
+function selectNiche(el, id) {
+  document.querySelectorAll('.niche-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const d = nicheData[id];
+  const html = `
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+      <div>
+        <div style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">${d.title}</div>
+        <div style="font-size: 12px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px;">Sample topics</div>
+        ${d.topics.map(t => `<div style="font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--border); color: #c8c6d4;">→ ${t}</div>`).join('')}
+      </div>
+      <div>
+        <div style="margin-bottom: 16px;">
+          <div style="font-size: 12px; color: var(--muted); margin-bottom: 4px;">VIDEO STYLE</div>
+          <div style="font-size: 13px; color: #b0aeba; line-height: 1.6;">${d.style}</div>
+        </div>
+        <div style="margin-bottom: 16px;">
+          <div style="font-size: 12px; color: var(--muted); margin-bottom: 4px;">AFFILIATE OPPORTUNITIES</div>
+          <div style="font-size: 13px; color: var(--green); line-height: 1.6;">${d.affiliate}</div>
+        </div>
+        <div>
+          <div style="font-size: 12px; color: var(--muted); margin-bottom: 4px;">RPM RANGE</div>
+          <div style="font-size: 20px; font-weight: 700; font-family: var(--mono); color: var(--yellow);">${d.rpm}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  const det = document.getElementById('niche-detail');
+  document.getElementById('niche-detail-content').innerHTML = html;
+  det.classList.add('show');
+}
+
+// Revenue calculator
+function calcRevenue() {
+  const v = parseInt(document.getElementById('v-slider').value);
+  const rpm = parseInt(document.getElementById('rpm-slider').value);
+  const views = parseInt(document.getElementById('view-slider').value);
+  const aff = parseInt(document.getElementById('aff-slider').value);
+  const spon = parseInt(document.getElementById('spon-slider').value);
+
+  document.getElementById('v-out').textContent = v;
+  document.getElementById('rpm-out').textContent = '₹' + rpm;
+  document.getElementById('view-out').textContent = views.toLocaleString('en-IN');
+  document.getElementById('aff-out').textContent = '₹' + aff.toLocaleString('en-IN');
+  document.getElementById('spon-out').textContent = '₹' + spon.toLocaleString('en-IN');
+
+  const videosPerMonth = v * 4;
+  const adsense = Math.round((rpm / 1000) * views * videosPerMonth);
+  const affIncome = aff * videosPerMonth;
+  const sponsIncome = spon * videosPerMonth;
+  const total = adsense + affIncome + sponsIncome;
+  const daily = Math.round(total / 30);
+
+  document.getElementById('adsense-val').textContent = '₹' + adsense.toLocaleString('en-IN');
+  document.getElementById('aff-val').textContent = '₹' + affIncome.toLocaleString('en-IN');
+  document.getElementById('spon-val').textContent = '₹' + sponsIncome.toLocaleString('en-IN');
+  document.getElementById('total-val').textContent = '₹' + total.toLocaleString('en-IN');
+  document.getElementById('monthly-result').textContent = '₹' + total.toLocaleString('en-IN');
+  document.getElementById('daily-result').textContent = '₹' + daily.toLocaleString('en-IN') + ' / day';
+}
+calcRevenue();
+
+// Copy prompt
+function copyPrompt(btn) {
+  const text = btn.parentElement.querySelector('.prompt-text').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+}
+</script>
+</body>
+</html>
